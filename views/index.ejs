@@ -24,7 +24,10 @@
         <span class="hero-word">Quilla</span>
       </h1>
       <p class="hero-sub"><%= profile.bio %></p>
-      <a class="hero-cta" href="#work">Ver Proyectos <span class="hero-cta-arrow">→</span></a>
+      <div class="hero-cta-group">
+        <a class="hero-cta" href="#work">Ver Proyectos <span class="hero-cta-arrow">→</span></a>
+        <a class="hero-cta" href="<%= profile.github %>" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> Perfil GitHub <span class="hero-cta-arrow">→</span></a>
+      </div>
     </div>
     <div class="hero-coord">16.4°S / 71.5°W · Arequipa, Perú</div>
   </section>
@@ -33,17 +36,17 @@
   <section class="stack-section" id="work">
     <div class="stack-wrapper" id="stack-wrapper">
       <div class="stack-pin">
-        <div class="stack-counter"><span class="current" id="stack-current">01</span>/ 03 — Proyectos Destacados</div>
+        <div class="stack-counter"><span class="current" id="stack-current">01</span>/ <%= String(projects.length).padStart(2, '0') %> — Proyectos Destacados</div>
 
         <% projects.forEach((p, idx) => { %>
           <div class="stack-panel" data-tone="<%= (idx % 3) + 1 %>" data-side="<%= idx % 2 === 0 ? 'left' : 'right' %>" data-idx="<%= idx %>">
             <div class="stack-inner">
               <div class="stack-img">
-                <img src="<%= p.image %>" alt="<%= p.title %>" loading="lazy" onerror="this.style.display='none'">
+                <img src="<%= p.image %>" alt="<%= p.title %>" onerror="this.style.display='none'">
               </div>
               <div class="stack-text">
                 <p class="stack-eyebrow">Proyecto · <%= p.year %></p>
-                <p class="stack-index">№ 0<%= idx + 1 %> / 03</p>
+                <p class="stack-index">№ 0<%= idx + 1 %> / <%= String(projects.length).padStart(2, '0') %></p>
                 <h2 class="stack-title"><%= p.title %></h2>
                 <p class="stack-cat"><%= p.cat %></p>
                 <p class="stack-desc"><%= p.description %></p>
@@ -52,7 +55,12 @@
                     <li><%= bullet %></li>
                   <% }) %>
                 </ul>
-                <a href="<%= p.link %>" target="_blank" class="stack-link">Visitar Proyecto →</a>
+                <div class="stack-actions">
+                  <a href="<%= p.link %>" target="_blank" class="stack-link">Visitar Proyecto →</a>
+                  <% if (p.github) { %>
+                    <a href="<%= p.github %>" target="_blank" class="stack-link stack-link-repo"><i class="fab fa-github"></i> Ver Repositorio →</a>
+                  <% } %>
+                </div>
               </div>
             </div>
           </div>
@@ -70,8 +78,8 @@
           <span class="current" id="split-current">01</span><span class="total">/03</span>
         </div>
         <img src="/images/YOconTernito.jpg" alt="Dixson Apaza" class="split-img active" data-idx="0">
-        <img src="/images/skills.png" alt="Habilidades" class="split-img" data-idx="1">
-        <img src="/images/education-stack.png" alt="Educación" class="split-img" data-idx="2">
+        <img src="/images/skills.jpg" alt="Habilidades" class="split-img" data-idx="1">
+        <img src="/images/education.jpg" alt="Educación" class="split-img" data-idx="2">
       </div>
       <div class="split-text-wrap">
         <p class="split-section-label">Sobre Mí &amp; Habilidades · 3 Capítulos</p>

@@ -106,6 +106,27 @@ const projects = [
     cat: 'Full Stack · React · Node.js'
   },
   {
+    title: 'AeroManager',
+    subtitle: 'Plataforma de Gestión Aeroportuaria',
+    tags: ['.NET 10', 'PostgreSQL', 'Clean Architecture', 'CQRS', 'Docker', 'React'],
+    description: 'Plataforma web desarrollada para centralizar y optimizar la gestión de operaciones aeroportuarias. Permite administrar vuelos, flota de aeronaves, puertas de embarque, reservas y reportes ejecutivos mediante un sistema de acceso basado en roles.',
+    bullets: [
+      'Arquitectura Hexagonal (Ports & Adapters), Clean Architecture y patrón CQRS en API REST con 23 controladores (.NET 10, ASP.NET Core, C#)',
+      'Persistencia con Repository y Unit of Work sobre PostgreSQL (Neon), Entity Framework Core, Npgsql y FluentValidation',
+      'Seguridad con JWT Bearer y autorización por roles (SuperAdmin, Administrador, Operador de Vuelos y Agente de Counter)',
+      'Copiloto operativo integrado con Google Gemini API, generación de reportes en Excel y documentación con Swagger/OpenAPI',
+      'Frontend en React, TypeScript, Vite y Tailwind CSS; backend contenedorizado con Docker multi-stage'
+    ],
+    link: 'https://aeromanager-web.onrender.com/login',
+    github: 'https://github.com/Josue123212/AeroManager_Proyect',
+    color: 'project-blue',
+    icon: 'fas fa-plane-departure',
+    featured: true,
+    image: '/images/project-aeromanager.jpg',
+    year: '2026',
+    cat: 'Backend Development · Full Stack · Software Architecture'
+  },
+  {
     title: 'E-commerce Florería',
     subtitle: 'Arquitectura Cliente-Servidor',
     tags: ['Django', 'Python', 'SQLite', 'Render', 'Vercel'],
@@ -118,6 +139,7 @@ const projects = [
       'Control de versiones con Git y gestión en GitHub'
     ],
     link: 'https://floreria-ecommerce.vercel.app/',
+    github: 'https://github.com/dixsonapaza-ui/floreria-ecommerce',
     color: 'project-green',
     icon: 'fas fa-shopping-bag',
     featured: true,
@@ -161,6 +183,22 @@ const experience = [
     icon: 'fas fa-tools',
     link: 'https://tecnilink-frontend.vercel.app/',
     image: '/images/project-tecnilink.png'
+  },
+  {
+    company: 'AeroManager',
+    location: 'Arequipa, Perú',
+    role: 'Desarrollador Backend (.NET 10 / Clean Architecture)',
+    period: '2026',
+    type: 'Remoto',
+    bullets: [
+      'Desarrollo backend en equipo de plataforma aeroportuaria con Arquitectura Hexagonal, Clean Architecture y patrón CQRS en .NET 10 (23 controladores REST).',
+      'Persistencia transaccional con Repository y Unit of Work sobre PostgreSQL (Neon), Entity Framework Core, Npgsql y FluentValidation.',
+      'Implementación de seguridad con JWT Bearer y autorización basada en 4 roles operativos.',
+      'Integración de copiloto operativo con Google Gemini API, reportes ejecutivos en Excel, Swagger/OpenAPI y Docker multi-stage.'
+    ],
+    icon: 'fas fa-plane-departure',
+    link: 'https://aeromanager-web.onrender.com/login',
+    image: '/images/project-aeromanager.jpg'
   },
   {
     company: 'Florería',
@@ -260,22 +298,38 @@ router.post('/contactame', async (req, res) => {
     </div>
   `;
 
+  if (!name || !email || !subject || !message) {
+    return res.render('contact', {
+      title: 'Contáctame | Dixson Apaza',
+      page: 'contact',
+      profile,
+      error: 'Por favor completa todos los campos del formulario.'
+    });
+  }
+
   try {
+    let lastError = null;
+
     // 1. Intentamos usar Nodemailer si las credenciales de Gmail están en el .env
     if (transporter) {
-      const mailOptions = {
-        from: `"${name}" <${process.env.MAIL_USER}>`,
-        to:   process.env.MAIL_TO || 'dixson.apaza@tecsup.edu.pe',
-        replyTo: email,
-        subject: `[Portfolio] ${subject}`,
-        html: htmlBody,
-      };
-      await transporter.sendMail(mailOptions);
-      console.log('✅ Correo enviado con éxito usando Nodemailer (Gmail)');
-      return res.redirect('/confirmacion');
+      try {
+        const mailOptions = {
+          from: `"${name}" <${process.env.MAIL_USER}>`,
+          to:   process.env.MAIL_TO || 'dixson.apaza@tecsup.edu.pe',
+          replyTo: email,
+          subject: `[Portfolio] ${subject}`,
+          html: htmlBody,
+        };
+        await transporter.sendMail(mailOptions);
+        console.log('✅ Correo enviado con éxito usando Nodemailer (Gmail)');
+        return res.redirect('/confirmacion');
+      } catch (smtpErr) {
+        lastError = smtpErr;
+        console.warn('⚠️  Nodemailer falló, intentando fallback:', smtpErr.message);
+      }
     }
 
-    // 2. Si no hay Nodemailer, intentamos usar Resend si hay una key real
+    // 2. Si no hay Nodemailer o falló (ej. puerto SMTP bloqueado), intentamos usar Resend si hay una key real
     if (process.env.RESEND_API_KEY && process.env.RESEND_API_KEY !== 're_dummy_key' && process.env.RESEND_API_KEY.trim() !== '') {
       const { error } = await resend.emails.send({
         from: 'Portfolio Dixson <onboarding@resend.dev>',
@@ -288,6 +342,10 @@ router.post('/contactame', async (req, res) => {
       if (error) throw new Error(error.message);
       console.log('✅ Correo enviado con éxito usando Resend');
       return res.redirect('/confirmacion');
+    }
+
+    if (lastError) {
+      throw lastError;
     }
 
     // 3. Si no hay ninguna configuración real, hacemos fallback simulado en desarrollo

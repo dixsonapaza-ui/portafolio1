@@ -20,9 +20,8 @@
 
   setTimeout(() => {
     const s = document.querySelector('.hero-sub');
-    const c = document.querySelector('.hero-cta');
     if (s) s.classList.add('is-in');
-    if (c) c.classList.add('is-in');
+    document.querySelectorAll('.hero-cta').forEach(c => c.classList.add('is-in'));
   }, 1300);
 
   // ── Mobile Nav Toggle ──
